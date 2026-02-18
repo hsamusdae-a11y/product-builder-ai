@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>말씀 중심 스터디 허브</title>
-    
+
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,6 @@
             line-height: 1.8;
         }
 
-        /* Header & Navigation */
         header {
             position: sticky;
             top: 0;
@@ -87,7 +86,6 @@
             color: var(--accent-color); 
         }
 
-        /* Main Layout */
         .container {
             max-width: 1100px;
             margin: 40px auto;
@@ -100,7 +98,7 @@
             padding: 35px 40px;
             border-radius: var(--border-radius);
             box-shadow: var(--card-shadow);
-            margin-bottom: 40px; /* Add margin between cards */
+            margin-bottom: 40px;
         }
         section.active { 
             display: block; 
@@ -118,15 +116,6 @@
             font-size: 1.8rem;
         }
         
-        /* Content Frame */
-        .content-frame {
-            width: 100%;
-            height: 75vh;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-        }
-
-        /* Sermon Tool Styles */
         .sermon-tool-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -170,9 +159,7 @@
             transition: all 0.2s;
         }
 
-        .time-btn:hover {
-            background: #e9ecef;
-        }
+        .time-btn:hover { background: #e9ecef; }
 
         .time-btn.active-time {
             background: var(--accent-color);
@@ -213,7 +200,6 @@
             border-left: 5px solid var(--accent-color);
         }
         .point-box h4 { margin-top:0; color: var(--primary-color); }
-
     </style>
 </head>
 <body>
@@ -222,13 +208,13 @@
     <nav>
         <div class="logo">말씀 스터디 허브</div>
         <ul>
-            <li><a href="#" onclick="showSection('intro', this)"><i class="fas fa-home"></i>안내</a></li>
-            <li><a href="#" onclick="showSection('bible', this)"><i class="fas fa-book-open"></i>성경(한/영)</a></li>
-            <li><a href="#" onclick="showSection('concordance', this)"><i class="fas fa-search"></i>성구사전</a></li>
-            <li><a href="#" onclick="showSection('encyclopedia', this)"><i class="fas fa-atlas"></i>단어사전</a></li>
-            <li><a href="#" onclick="showSection('interlinear', this)"><i class="fas fa-language"></i>원어성경</a></li>
-            <li><a href="#" onclick="showSection('map', this)"><i class="fas fa-map-marked-alt"></i>성경 지도</a></li>
-            <li><a href="#" onclick="showSection('sermon', this)"><i class="fas fa-pencil-alt"></i>설교작성</a></li>
+            <li><a href="#" class="nav-link" onclick="showSection('intro', this)"><i class="fas fa-home"></i>안내</a></li>
+            <li><a href="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1&sec=1" target="_blank" class="nav-link"><i class="fas fa-book-open"></i>성경(한/영)</a></li>
+            <li><a href="https://www.bskorea.or.kr/bible/korbibSearchlist.php" target="_blank" class="nav-link"><i class="fas fa-search"></i>성구사전</a></li>
+            <li><a href="https://www.bskorea.or.kr/prog/popup_term.php" target="_blank" class="nav-link"><i class="fas fa-atlas"></i>단어사전</a></li>
+            <li><a href="https://biblehub.com/interlinear/genesis/1-1.htm" target="_blank" class="nav-link"><i class="fas fa-language"></i>원어성경</a></li>
+            <li><a href="https://www.openbible.info/geo/" target="_blank" class="nav-link"><i class="fas fa-map-marked-alt"></i>성경 지도</a></li>
+            <li><a href="#" class="nav-link" onclick="showSection('sermon', this)"><i class="fas fa-pencil-alt"></i>설교작성</a></li>
         </ul>
     </nav>
 </header>
@@ -237,37 +223,7 @@
     <section id="intro" class="active">
         <h2><i class="fas fa-info-circle"></i> 시작하기</h2>
         <p>말씀 스터디 허브에 오신 것을 환영합니다. 이곳은 성경 연구와 설교 준비를 위한 통합 플랫폼입니다.</p>
-        <p>상단의 메뉴를 클릭하여 다양한 기능을 활용해 보세요. 각 도구는 여러분의 깊이 있는 말씀 묵상을 돕기 위해 설계되었습니다.</p>
-    </section>
-
-    <section id="bible">
-        <h2><i class="fas fa-book-open"></i> 한글 및 영어 성경</h2>
-        <p>다양한 역본을 대조하며 말씀을 깊이 있게 읽어보세요.</p>
-        <iframe src="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1&sec=1" class="content-frame"></iframe>
-    </section>
-
-    <section id="concordance">
-        <h2><i class="fas fa-search"></i> 성구 사전</h2>
-        <p>단어나 주제를 중심으로 관련된 모든 성경 구절을 찾아 연구할 수 있습니다.</p>
-        <iframe src="https://www.bskorea.or.kr/bible/korbibSearchlist.php?version=GAE&range=all&book1=gen&book2=gen&keyword1=%EC%82%AC%EB%9E%91&type=and&keyword2=" class="content-frame"></iframe>
-    </section>
-
-    <section id="encyclopedia">
-        <h2><i class="fas fa-atlas"></i> 성경 단어 사전</h2>
-        <p>성경에 등장하는 지명, 인물, 배경 등에 대한 깊이 있는 정보를 제공합니다.</p>
-        <iframe src="https://www.bskorea.or.kr/prog/popup_term.php" class="content-frame"></iframe>
-    </section>
-
-    <section id="interlinear">
-        <h2><i class="fas fa-language"></i> 원어 성경 (Interlinear)</h2>
-        <p>히브리어, 헬라어 원문과 영어 대역을 함께 보며 원문의 의미를 더 깊이 연구해 보세요.</p>
-        <iframe src="https://biblehub.com/interlinear/genesis/1-1.htm" class="content-frame"></iframe>
-    </section>
-
-    <section id="map">
-        <h2><i class="fas fa-map-marked-alt"></i> 성경 지도</h2>
-        <p>성경의 주요 장소와 사건들을 인터랙티브 지도를 통해 시각적으로 탐험해 보세요.</p>
-        <iframe src="https://www.openbible.info/geo/" class="content-frame"></iframe>
+        <p>상단의 메뉴를 클릭하여 다양한 기능을 활용해 보세요. <b>외부 도구(성경, 성구사전 등)는 새 탭에서 열립니다.</b></p>
     </section>
 
     <section id="sermon">
@@ -308,21 +264,29 @@
     </section>
 </div>
 
-<!-- Re-deploy trigger -->
 <script>
-    const navLinks = document.querySelectorAll('nav ul li a');
+    const navLinks = document.querySelectorAll('.nav-link');
 
-    // 메뉴 전환 함수
     function showSection(sectionId, element) {
+        // 이벤트 전파를 막아, a 태그의 기본 동작(페이지 이동)을 방지
+        event.preventDefault(); 
+
         const sections = document.querySelectorAll('section');
         sections.forEach(sec => sec.classList.remove('active'));
         document.getElementById(sectionId).classList.add('active');
+        
         navLinks.forEach(link => link.classList.remove('active-nav'));
-        element.classList.add('active-nav');
+        
+        // target="_blank"가 없는 내부 링크에만 active-nav 클래스 추가
+        if (!element.hasAttribute('target')) {
+            element.classList.add('active-nav');
+        }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelector('nav ul li a').click();
+        const introLink = document.querySelector('a[onclick*="intro"]');
+        introLink.classList.add('active-nav');
+        document.getElementById('intro').classList.add('active');
     });
 
     // --- AI 설교 조수 로직 ---
@@ -345,10 +309,7 @@
         }
 
         // --- AI 시뮬레이션 ---
-        // 1. 제목 생성
         const title = `'${verse}'에 나타난 하나님의 약속`;
-
-        // 2. 시간별 내용 생성
         let intro, body, conclusion;
 
         if (selectedTime == 5) {
@@ -365,7 +326,6 @@
             conclusion = `결론적으로, '${verse}'는 우리에게 구원의 확신을 줍니다. 하나님의 위대한 사랑이 이미 우리에게 주어졌습니다. 이 사실을 믿고 감사하며, 받은 사랑을 이웃에게 나누는 복된 한 주 보내시기를 바랍니다.`;
         }
 
-        // --- 결과 표시 --- 
         const resultArea = document.getElementById('resultArea');
         resultArea.style.display = 'block';
         document.getElementById('generatedTitle').innerText = title;
