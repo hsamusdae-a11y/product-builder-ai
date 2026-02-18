@@ -1,99 +1,381 @@
 
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real-Time Q&A with Firebase & Claude AI</title>
-  <link href='/style.css' rel='stylesheet'>
-</head>
-<body>
-  <main>
-    <simple-greeting name="Developer"></simple-greeting>
-    <question-form></question-form>
-    <question-list></question-list>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말씀 중심 스터디 허브</title>
     
-    <div class="claude-section">
-      <h2>Ask Claude AI</h2>
-      <p class="claude-subtitle">Your requests are securely handled through a local proxy server.</p>
-      <div id="claude-container">
-        <textarea id="prompt" placeholder="Ask anything..."></textarea>
-        <button id="askClaude">Ask Claude</button>
-        <div id="claudeResponse">
-          <div class="loader" style="display: none;"></div>
-          <pre></pre>
-        </div>
-      </div>
-    </div>
-  </main>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
-  <script>
-    // Your web app's Firebase configuration
-    const firebaseConfig = {
-      "projectId": "product-builder-code",
-      "appId": "1:574340521439:web:e43248dfcd12480e4f386a",
-      "storageBucket": "product-builder-code.appspot.com",
-      "apiKey": "AIzaSyCYX3OOhXG20kULitY1APHz2OPidI_lA2I",
-      "authDomain": "product-builder-code.firebaseapp.com",
-      "messagingSenderId": "574340521439"
-    };
-
-    // Initialize Firebase
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    } else {
-      firebase.app();
-    }
-    window.db = firebase.firestore();
-  </script>
-  
-  <script type="module" src="/main.js"></script>
-  <script>
-    document.getElementById('askClaude').addEventListener('click', async () => {
-      const prompt = document.getElementById('prompt').value;
-      const responseDiv = document.getElementById('claudeResponse');
-      const responsePre = responseDiv.querySelector('pre');
-      const loader = responseDiv.querySelector('.loader');
-
-      if (!prompt) {
-        responsePre.textContent = 'Please enter a prompt.';
-        return;
-      }
-      
-      loader.style.display = 'block';
-      responsePre.textContent = '';
-
-      try {
-        // The request now goes to our local proxy server instead of directly to Anthropic
-        const response = await fetch('http://localhost:3000/api/claude', {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json'
-          },
-          body: JSON.stringify({ prompt })
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(`API Error: ${errorData.error || 'Unknown error'}`)
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #5D9CEC;
+            --bg-color-main: #F8F9FA;
+            --bg-texture: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23E9ECEF" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+            --text-color: #343A40;
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            --border-radius: 12px;
         }
 
-        const result = await response.json();
-        const responseText = result.content.map(block => block.text).join('\n');
-        responsePre.textContent = responseText;
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color-main);
+            background-image: var(--bg-texture);
+            color: var(--text-color);
+            line-height: 1.8;
+        }
 
-      } catch (error) {
-        console.error("Error calling local proxy:", error);
-        responsePre.textContent = `An error occurred: ${error.message}`;
-      } finally {
-        loader.style.display = 'none';
-      }
+        /* Header & Navigation */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 0;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: saturate(180%) blur(10px);
+            -webkit-backdrop-filter: saturate(180%) blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+        }
+
+        .logo { 
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.6rem; 
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav ul li { margin-left: 25px; }
+
+        nav ul li a {
+            color: #555;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        nav ul li a:hover, nav ul li a.active-nav { 
+            color: var(--accent-color); 
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        section { 
+            display: none; 
+            background: var(--card-bg);
+            padding: 35px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 40px; /* Add margin between cards */
+        }
+        section.active { 
+            display: block; 
+            animation: fadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { 
+            font-family: 'Noto Serif KR', serif;
+            border-bottom: 3px solid var(--accent-color); 
+            padding-bottom: 15px; 
+            margin-top: 0;
+            color: var(--primary-color); 
+            font-size: 1.8rem;
+        }
+        
+        /* Content Frame */
+        .content-frame {
+            width: 100%;
+            height: 75vh;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        /* Sermon Tool Styles */
+        .sermon-tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+            align-items: flex-end;
+        }
+
+        .tool-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .tool-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .time-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .time-btn {
+            flex-grow: 1;
+            background: #f1f3f5;
+            color: #555;
+            border: 1px solid #ddd;
+            padding: 12px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .time-btn:hover {
+            background: #e9ecef;
+        }
+
+        .time-btn.active-time {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        .btn-main {
+            background: linear-gradient(45deg, var(--accent-color), #4A89DC);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(93, 156, 236, 0.4);
+        }
+        .btn-main:hover {
+             transform: translateY(-2px);
+             box-shadow: 0 6px 20px rgba(93, 156, 236, 0.5);
+        }
+
+        .three-point-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .point-box {
+            background: #F8F9FA;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid var(--accent-color);
+        }
+        .point-box h4 { margin-top:0; color: var(--primary-color); }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <div class="logo">말씀 스터디 허브</div>
+        <ul>
+            <li><a href="#" onclick="showSection('intro', this)"><i class="fas fa-home"></i>안내</a></li>
+            <li><a href="#" onclick="showSection('bible', this)"><i class="fas fa-book-open"></i>성경(한/영)</a></li>
+            <li><a href="#" onclick="showSection('concordance', this)"><i class="fas fa-search"></i>성구사전</a></li>
+            <li><a href="#" onclick="showSection('encyclopedia', this)"><i class="fas fa-atlas"></i>단어사전</a></li>
+            <li><a href="#" onclick="showSection('interlinear', this)"><i class="fas fa-language"></i>원어성경</a></li>
+            <li><a href="#" onclick="showSection('map', this)"><i class="fas fa-map-marked-alt"></i>성경 지도</a></li>
+            <li><a href="#" onclick="showSection('sermon', this)"><i class="fas fa-pencil-alt"></i>설교작성</a></li>
+        </ul>
+    </nav>
+</header>
+
+<div class="container">
+    <section id="intro" class="active">
+        <h2><i class="fas fa-info-circle"></i> 시작하기</h2>
+        <p>말씀 스터디 허브에 오신 것을 환영합니다. 이곳은 성경 연구와 설교 준비를 위한 통합 플랫폼입니다.</p>
+        <p>상단의 메뉴를 클릭하여 다양한 기능을 활용해 보세요. 각 도구는 여러분의 깊이 있는 말씀 묵상을 돕기 위해 설계되었습니다.</p>
+    </section>
+
+    <section id="bible">
+        <h2><i class="fas fa-book-open"></i> 한글 및 영어 성경</h2>
+        <p>다양한 역본을 대조하며 말씀을 깊이 있게 읽어보세요.</p>
+        <iframe src="https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=gen&chap=1&sec=1" class="content-frame"></iframe>
+    </section>
+
+    <section id="concordance">
+        <h2><i class="fas fa-search"></i> 성구 사전</h2>
+        <p>단어나 주제를 중심으로 관련된 모든 성경 구절을 찾아 연구할 수 있습니다.</p>
+        <iframe src="https://www.bskorea.or.kr/bible/korbibSearchlist.php?version=GAE&range=all&book1=gen&book2=gen&keyword1=%EC%82%AC%EB%9E%91&type=and&keyword2=" class="content-frame"></iframe>
+    </section>
+
+    <section id="encyclopedia">
+        <h2><i class="fas fa-atlas"></i> 성경 단어 사전</h2>
+        <p>성경에 등장하는 지명, 인물, 배경 등에 대한 깊이 있는 정보를 제공합니다.</p>
+        <iframe src="https://www.bskorea.or.kr/prog/popup_term.php" class="content-frame"></iframe>
+    </section>
+
+    <section id="interlinear">
+        <h2><i class="fas fa-language"></i> 원어 성경 (Interlinear)</h2>
+        <p>히브리어, 헬라어 원문과 영어 대역을 함께 보며 원문의 의미를 더 깊이 연구해 보세요.</p>
+        <iframe src="https://biblehub.com/interlinear/genesis/1-1.htm" class="content-frame"></iframe>
+    </section>
+
+    <section id="map">
+        <h2><i class="fas fa-map-marked-alt"></i> 성경 지도</h2>
+        <p>성경의 주요 장소와 사건들을 인터랙티브 지도를 통해 시각적으로 탐험해 보세요.</p>
+        <iframe src="https://www.openbible.info/geo/" class="content-frame"></iframe>
+    </section>
+
+    <section id="sermon">
+        <h2><i class="fas fa-pencil-alt"></i> AI 설교 조수</h2>
+        <div class="sermon-tool-grid">
+            <div class="tool-group">
+                <label for="sermonVerse">1. 성경 구절 입력</label>
+                <input type="text" id="sermonVerse" placeholder="예: 요한복음 3장 16절">
+            </div>
+            <div class="tool-group">
+                <label>2. 설교 시간 선택</label>
+                <div class="time-selector">
+                    <button class="time-btn" data-time="5">5분</button>
+                    <button class="time-btn active-time" data-time="10">10분</button>
+                    <button class="time-btn" data-time="30">30분</button>
+                </div>
+            </div>
+        </div>
+        <button class="btn-main" onclick="generateSermon()">AI 설교 개요 생성하기</button>
+
+        <div id="resultArea" class="sermon-result" style="display: none; margin-top: 40px;">
+            <h3 id="generatedTitle" style="text-align: center; color: var(--primary-color); font-family: 'Noto Serif KR', serif;"></h3>
+            <div class="three-point-grid">
+                <div class="point-box">
+                    <h4><i class="fas fa-seedling"></i> 1. 서론 (Introduction)</h4>
+                    <p id="p1"></p>
+                </div>
+                <div class="point-box">
+                    <h4><i class="fas fa-cross"></i> 2. 본론 (Body)</h4>
+                    <p id="p2"></p>
+                </div>
+                <div class="point-box">
+                    <h4><i class="fas fa-praying-hands"></i> 3. 결론 (Conclusion)</h4>
+                    <p id="p3"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Re-deploy trigger -->
+<script>
+    const navLinks = document.querySelectorAll('nav ul li a');
+
+    // 메뉴 전환 함수
+    function showSection(sectionId, element) {
+        const sections = document.querySelectorAll('section');
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        navLinks.forEach(link => link.classList.remove('active-nav'));
+        element.classList.add('active-nav');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelector('nav ul li a').click();
     });
-  </script>
+
+    // --- AI 설교 조수 로직 ---
+    const timeButtons = document.querySelectorAll('.time-btn');
+    let selectedTime = 10; // 기본값 10분
+
+    timeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            timeButtons.forEach(btn => btn.classList.remove('active-time'));
+            button.classList.add('active-time');
+            selectedTime = button.dataset.time;
+        });
+    });
+
+    function generateSermon() {
+        const verse = document.getElementById('sermonVerse').value;
+        if (!verse.trim()) {
+            alert("성경 구절을 입력해 주세요.");
+            return;
+        }
+
+        // --- AI 시뮬레이션 ---
+        // 1. 제목 생성
+        const title = `'${verse}'에 나타난 하나님의 약속`;
+
+        // 2. 시간별 내용 생성
+        let intro, body, conclusion;
+
+        if (selectedTime == 5) {
+            intro = `'${verse}' 구절은 기독교 신앙의 핵심을 한 문장으로 요약합니다. 이 짧은 시간 동안 우리는 이 구절에 담긴 하나님의 위대한 사랑의 의미를 살펴보겠습니다.`;
+            body = `본문은 하나님이 세상을 '이처럼' 사랑하셨다고 말합니다. 이 사랑은 독생자를 주시기까지 한 희생적인 사랑입니다. 믿는 자마다 멸망하지 않고 영생을 얻게 되는 것, 이것이 바로 이 사랑의 결과이자 목적입니다.`;
+            conclusion = `오늘 우리는 '${verse}'를 통해 하나님의 무조건적인 사랑을 다시 한번 확인했습니다. 이 사랑을 기억하며 한 주간 담대히 살아가시기를 축복합니다.`;
+        } else if (selectedTime == 30) {
+            intro = `오늘 우리가 함께 나눌 말씀은 기독교 복음의 정수라고 불리는 '${verse}'입니다. 많은 분들이 암송하고 계실 이 구절 속에 담긴 깊고 넓은 하나님의 사랑을 세 가지 관점에서 심도 있게 살펴보고자 합니다. 왜 하나님은 세상을 사랑하셨을까요? 그 사랑의 방식은 무엇이며, 그 결과는 우리에게 어떤 의미를 가질까요?`;
+            body = `첫째, 사랑의 대상은 '세상'입니다. 여기서 세상은 특정 민족이나 그룹이 아닌, 구원받을 자격 없는 모든 인류를 포함합니다. 이는 하나님의 사랑이 얼마나 보편적이고 차별 없는지를 보여줍니다. 둘째, 사랑의 증거는 '독생자를 주심'입니다. 이는 단순한 희생이 아닌, 하나님 자신을 내어주는 가장 완전한 사랑의 표현입니다. 헬라어 원문을 보면 "아들"을 의미하는 '휘오스' 앞에는 유일함을 강조하는 정관사가 붙어있어, 이 희생이 얼마나 독보적이고 유일한 것인지를 강조합니다. 마지막으로, 이 사랑의 선물은 '영생'입니다. 멸망이 아닌 영원한 생명은, 인간의 노력이 아닌 오직 하나님의 은혜로 주어지는 것임을 본문은 명확히 선언합니다.`;
+            conclusion = `말씀을 맺겠습니다. '${verse}'는 단순한 한 구절이 아니라, 우리를 향한 하나님의 거대한 구원 계획이 담긴 약속의 말씀입니다. 이 희생적인 사랑을 받아들이고, 영생의 기쁨을 누리며, 그 사랑을 세상에 전하는 증인의 삶을 살아가는 저와 여러분 되시기를 주님의 이름으로 축원합니다.`;
+        } else { // 10분 (기본)
+            intro = `'${verse}'는 성경 전체를 관통하는 하나님의 마음을 가장 잘 보여주는 구절입니다. 오늘 우리는 이 말씀을 통해 하나님이 우리를 얼마나 사랑하시는지, 그리고 그 사랑이 우리 삶에 어떤 변화를 가져오는지 나누고자 합니다.`;
+            body = `본문은 세 가지를 명확히 알려줍니다. 첫째, 하나님의 사랑의 크기입니다. '이처럼 사랑하사'라는 표현은 그 무엇과도 비교할 수 없는 절대적인 사랑을 의미합니다. 둘째, 사랑의 방법입니다. 바로 하나뿐인 아들을 우리를 위해 내어주신 십자가의 희생입니다. 셋째, 사랑의 결과입니다. 누구든지 예수를 믿으면 멸망하지 않고 영원한 생명을 얻게 됩니다.`;
+            conclusion = `결론적으로, '${verse}'는 우리에게 구원의 확신을 줍니다. 하나님의 위대한 사랑이 이미 우리에게 주어졌습니다. 이 사실을 믿고 감사하며, 받은 사랑을 이웃에게 나누는 복된 한 주 보내시기를 바랍니다.`;
+        }
+
+        // --- 결과 표시 --- 
+        const resultArea = document.getElementById('resultArea');
+        resultArea.style.display = 'block';
+        document.getElementById('generatedTitle').innerText = title;
+        document.getElementById('p1').innerText = intro;
+        document.getElementById('p2').innerText = body;
+        document.getElementById('p3').innerText = conclusion;
+        
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+</script>
+
 </body>
 </html>
-

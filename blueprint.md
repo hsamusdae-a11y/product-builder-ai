@@ -1,33 +1,60 @@
-# Project Blueprint
+# 프로젝트 설계도: 말씀 중심 스터디 허브
 
-## Overview
+## I. 프로젝트 개요
 
-A simple and modern web application that demonstrates the use of Web Components, modern CSS, and modern JavaScript to create an interactive user experience, including a real-time question and answer feature powered by Firebase.
+**말씀 중심 스터디 허브**는 성경 연구와 설교 준비를 위한 모든 도구를 한 곳에 모은 통합 웹 애플리케이션입니다. 사용자는 다양한 외부 성경 연구 사이트의 기능을 iframe을 통해 한 페이지 내에서 편리하게 이용할 수 있으며, AI의 도움을 받아 설교 개요를 자동으로 생성할 수 있습니다.
 
-## Implemented Features
+## II. 현재까지 구현된 기능
 
-*   **HTML Structure:** Basic HTML5 document (`index.html`).
-*   **Styling:** A single stylesheet (`style.css`).
-*   **Scripting:** A single JavaScript file (`main.js`).
-*   **Web Components:**
-    *   `<simple-greeting>`: Displays a personalized greeting.
+### A. 통합 성경 연구 도구
 
-## Current Plan: Add a Firebase-Powered Question Box
+상단 내비게이션 바를 통해 다음 기능들을 섹션별로 제공합니다. 각 기능은 iframe을 통해 전문적인 외부 서비스를 연동하여 제공됩니다.
 
-I will implement a feature that allows users to submit questions and see them displayed in real-time. This will be powered by Google's Firebase (Firestore).
+1.  **안내:** 프로젝트 소개 및 시작 페이지.
+2.  **성경 (한/영):** 대한성서공회의 한/영 성경 읽기 기능.
+3.  **성구사전:** 특정 단어가 포함된 모든 성경 구절 검색 기능.
+4.  **단어사전:** 성경의 인물, 지명 등 특정 단어의 배경 정보 조회.
+5.  **원어성경:** 히브리어, 헬라어 원문과 영어 대역본을 함께 제공.
+6.  **성경 지도:** OpenBible.info의 인터랙티브 지도를 통해 성경 속 지리 정보 확인. *(사용자 요청으로 추가됨)*
 
-### Steps:
+### B. AI 설교 조수 (Sermon Assistant)
 
-1.  **Update `blueprint.md`:** Reflect the new plan to add the question box feature.
-2.  **Configure Firebase:**
-    *   Update `.idx/mcp.json` to run the Firebase local development server.
-    *   Add Firebase SDKs and a configuration placeholder to `index.html`.
-3.  **Create UI Components:**
-    *   **`<question-form>` Web Component:** An input form for users to submit new questions.
-    *   **`<question-list>` Web Component:** A component to display the list of submitted questions from Firestore.
-4.  **Implement Firebase Logic:**
-    *   In `main.js`, initialize Firebase.
-    *   Write a function to save new questions to the "questions" collection in Firestore.
-    *   Write a function to listen for real-time updates from the "questions" collection and display them.
-5.  **Apply Modern Styling:**
-    *   Update `style.css` to create a clean, modern, and visually appealing interface for the question form and list, following the project's design guidelines.
+설교 준비의 효율성을 극대화하기 위해 구현된 독자적인 기능입니다.
+
+1.  **입력 UI:**
+    *   사용자가 설교의 기반이 될 **성경 구절**을 직접 입력할 수 있습니다.
+    *   **설교 시간**을 [5분], [10분], [30분] 버튼으로 선택하여 결과물의 길이를 조절할 수 있습니다.
+
+2.  **AI 기반 개요 생성 (시뮬레이션):**
+    *   **자동 제목 생성:** 입력된 성경 구절을 바탕으로 AI가 설교의 주제를 함축하는 제목을 생성합니다.
+    *   **시간 맞춤형 구조 생성:** 선택된 설교 시간에 맞춰 **서론-본론-결론**의 3단 구조로 내용의 상세함과 길이를 자동으로 조절하여 생성합니다.
+    *   **동적 결과 표시:** 생성된 설교 개요(제목, 서론, 본론, 결론)를 페이지 하단에 디자인된 결과 카드에 부드럽게 표시합니다.
+
+## III. 최근 요청 및 해결 과정 (AI 설교 조수 기능 강화)
+
+### A. 요청 사항
+
+"설교 부분을 수정해 줘. 성경 구절을 입력할 경우 5분설교,10분설교,30분설교등으로 선택할 수 있게 하고 시간에 따라 내용의 길이를 만들어 주고, 성경 구절을 입력하였을 경우 그에 따라 제목과 시간 선택에 따라 설교 내용을 만드는 기능을 추가 해줘"
+
+### B. 실행 계획 및 구현 내용
+
+1.  **1단계: UI/UX 개편**
+    *   `index.html`의 '설교작성' 섹션을 수정했습니다.
+    *   단순 텍스트 입력창을 '성경 구절' 입력 필드와 '설교 시간' 선택 버튼 그룹(5분, 10분, 30분)으로 구성된 그리드 레이아웃으로 변경했습니다.
+    *   활성화된 시간 버튼은 시각적으로 구분되도록 스타일을 적용했습니다.
+
+2.  **2단계: JavaScript 로직 구현**
+    *   `generateSermon` 함수를 핵심 로직으로 작성했습니다.
+    *   사용자가 선택한 설교 시간(`selectedTime`)을 변수로 관리합니다.
+    *   '생성하기' 버튼 클릭 시, 입력된 구절과 `selectedTime` 값을 가져옵니다.
+    *   AI 기능을 시뮬레이션하여, 구절을 포함하는 **설교 제목**을 동적으로 생성합니다.
+    *   `if/else if/else` 구문을 사용하여 `selectedTime` 값(5, 10, 30)에 따라 각각 다른 길이와 깊이의 **서론, 본론, 결론** 텍스트를 생성합니다.
+    *   생성된 콘텐츠를 ID로 지정된 결과 영역(`resultArea`)에 삽입하고, `display: 'block'`으로 변경하여 사용자에게 보여줍니다.
+    *   `scrollIntoView()` 메소드를 사용하여 결과가 생성되면 해당 영역으로 화면을 부드럽게 자동 스크롤합니다.
+
+3.  **3단계: 배포 및 오류 해결**
+    *   초기 배포 시, `git add` 명령어가 제대로 실행되지 않아 변경사항이 커밋되지 않는 문제를 `git status`로 진단했습니다.
+    *   수동으로 `git add index.html`, `git commit`, `git push`를 순차적으로 실행하여 문제를 해결하고 1차 배포를 완료했습니다.
+    *   1차 배포 후, Cloudflare Pages의 자동 빌드 과정에서 오류(엑스 표시)가 발생한 것을 확인했습니다.
+    *   이 오류는 빌드 시스템의 일시적인 문제일 가능성이 높아, 재배포를 유도하기 위해 `index.html` 파일에 보이지 않는 주석(`<!-- Re-deploy trigger -->`)을 추가하는 방식으로 코드를 약간 수정했습니다.
+    *   수정된 파일을 다시 `add`, `commit`, `push` 하여 Cloudflare가 재배포를 시도하도록 조치하고 최종적으로 문제를 해결했습니다.
